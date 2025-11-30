@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendrier de l'Avent</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Playfair+Display:wght@400;600;700&display=swap');
+
+    body {
+      font-family: 'Playfair Display', serif;
+      background: linear-gradient(135deg, #ffd6e8, #fff0f5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      color: #4a2c2a;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      font-family: 'Dancing Script', cursive;
+      font-size: 48px;
+      color: #c43756;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.15);
+    }
+
+    .sous-titre {
+      font-family: "Dancing Script", cursive;
+      font-size: 1.6rem;
+      color: #d85b72;
+      margin-top: -10px;
+      margin-bottom: 20px;
+      animation: fadeIn 1.5s ease;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 110px);
+      gap: 18px;
+    }
+
+    .case {
+      background: #c43756;
+      color: white;
+      width: 110px;
+      height: 110px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 26px;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 15px;
+      transition: transform 0.25s, box-shadow 0.25s, background 0.25s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      position: relative;
+      user-select: none;
+    }
+
+    .case::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 15px;
+      pointer-events: none;
+      background-image: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.06), transparent 10%),
+                        radial-gradient(circle at 80% 80%, rgba(0,0,0,0.04), transparent 10%);
+    }
+
+    .case:hover:not(.locked) {
+      transform: scale(1.08);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+      background: linear-gradient(180deg, #e04c6d, #c43756);
+    }
+
+    .locked {
+      background: #a8a8a8;
+      cursor: not-allowed;
+      opacity: 0.85;
+      transform: none !important;
+      box-shadow: none;
+    }
+
+    .popup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      animation: fadeIn 0.4s;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .popup-content {
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      text-align: center;
+      max-width: 420px;
+      font-size: 20px;
+      line-height: 1.45;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+      animation: popUp 0.35s ease-out;
+      color: #402323;
+      position: relative;
+    }
+
+    .popup-content .title {
+      font-family: 'Dancing Script', cursive;
+      font-size: 28px;
+      color: #c43756;
+      margin-bottom: 10px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+    @keyframes popUp {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .close-btn {
+      margin-top: 15px;
+      cursor: pointer;
+      padding: 8px 18px;
+      background: #c43756;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 18px;
+      transition: 0.25s;
+    }
+
+    .close-btn:hover {
+      background: #e04c6d;
+      transform: scale(1.05);
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: repeat(5, 64px); gap: 10px; }
+      .case { width: 64px; height: 64px; font-size: 16px; border-radius: 10px; }
+      .popup-content { font-size: 18px; max-width: 320px; padding: 18px; }
+      h1 { font-size: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>🎄 Calendrier de l'Avent 🎄</h1>
+  <p class="sous-titre">25 raisons de pourquoi je t'aime Claire Lanvin ♡</p>
+  <div class="grid" id="grid"></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="popup" id="popup" aria-hidden="true">
+    <div class="popup-content" role="dialog" aria-modal="true">
+      <div class="title">Je t'aime,</div>
+      <p id="popup-text"></p>
+      <button class="close-btn" onclick="closePopup()">Fermer</button>
+    </div>
+  </div>
+
+  <script>
+    const raisons = [
+      "Parce que ton sourire me fait retomber amoureux à chaque fois que je le vois",
+      "Parce que l'on peut parler de n'importe quel sujet sans que cela puisse m'ennuyer",
+      "Parce que je vois un avenir radieux quand je pense à notre futur ensemble",
+      "Parce que tu me fais toujours passer avant tout le reste",
+      "Parce que tu arrives à me calmer et à me donner le sourire quand je ne suis pas bien",
+      "Parce que j'adore tous les cadeaux que tu me fais",
+      "Parce que tu es la personne la plus brillante que je connaisse",
+      "Parce que ton boule me chamboule...",
+      "Parce que j'admire ta façon d'être en société",
+      "Parce que tu me comprends rien qu'en me regardant",
+      "Parce que j'adore ta manière de réfléchir et ton esprit critique",
+      "Parce que tu es tout simplement magnifique",
+      "Parce que tu m'acceptes avec mes qualités, et surtout mes défauts",
+      "Parce que je suis absolument fan de toutes nos petites habitudes (et qu'elles me manquent...)",
+      "Parce que je ne passe pas une journée sans rire quand je suis avec toi",
+      "Parce que tu fais preuve d'une résilience impressionnante dans les périodes de rush",
+      "Parce que tu éblouis mon quotidien",
+      "Parce que ton charme est inégalable",
+      "Parce que tu me rends plus beau...",
+      "Parce que tout est plus léger et agréable quand nous sommes à deux",
+      "Parce que tu es une mère formidable pour notre petite Toptop",
+      "Parce que je me sens bien quand je suis dans ta famille",
+      "Parce que tu es une source d'inspiration et de réussite pour moi",
+      "Parce que tu es ambitieuse, et que tu es une gagnante",
+      "Parce que tu es la femme de ma vie, et que je veux passer le restant de mes jours à tes côtés, pour pouvoir te serrer très fort dans mes bras dès que j'en ressens le besoin"
+    ];
+
+    const grid = document.getElementById('grid');
+    const today = new Date();
+
+    for (let i = 1; i <= 25; i++) {
+      const div = document.createElement('div');
+      div.classList.add('case');
+      div.textContent = i;
+
+      const unlockDate = new Date(today.getFullYear(), 11, i); // mois 11 = décembre
+      if (today < unlockDate) {
+        div.classList.add('locked');
+        // optional: show a small lock icon
+        const lock = document.createElement('span');
+        lock.style.position = 'absolute';
+        lock.style.bottom = '8px';
+        lock.style.right = '8px';
+        lock.style.fontSize = '12px';
+        lock.style.opacity = '0.9';
+        lock.textContent = '🔒';
+        div.appendChild(lock);
+      } else {
+        div.onclick = () => openPopup(raisons[i-1]);
+      }
+
+      grid.appendChild(div);
+    }
+
+    function openPopup(text) {
+      document.getElementById('popup-text').textContent = text;
+      const popup = document.getElementById('popup');
+      popup.style.display = 'flex';
+      popup.setAttribute('aria-hidden', 'false');
+      // trap focus (simple)
+      document.querySelector('.close-btn').focus();
+    }
+
+    function closePopup() {
+      const popup = document.getElementById('popup');
+      popup.style.display = 'none';
+      popup.setAttribute('aria-hidden', 'true');
+    }
+
+    // close popup on ESC
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closePopup();
+    });
+  </script>
+</body>
+</html>
